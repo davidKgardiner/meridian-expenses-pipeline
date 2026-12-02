@@ -1,0 +1,2 @@
+# Allowlisted test-only secrets or mock values (format: <file>:<rule-id>:<line>)
+# Example: tests/security/policy.test.js:generic-api-key:6

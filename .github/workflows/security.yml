@@ -1,0 +1,63 @@
+name: Security Assurance Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Weekly Monday 06:00 UTC sweep for newly disclosed CVEs without code changes
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  security-gates:
+    name: SAST, SCA, Secrets & Custom Policy Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository (full git history for secret scanning)
+        # NOTE: Replace with exact 40-char commit SHA from `git ls-remote https://github.com/actions/checkout refs/tags/v6.0.0`
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2 (update to v6 SHA if desired)
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        # NOTE: Replace with exact 40-char commit SHA from `git ls-remote https://github.com/actions/setup-node refs/tags/v6.0.0`
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0 (update to v6 SHA if desired)
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Gate 1 - Secret Detection (Gitleaks CLI)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks detect --source . --verbose --redact --exit-code 1
+          rm -f gitleaks gitleaks.tar.gz
+
+      - name: Gate 2 - Fast Pattern SAST (ESLint Security)
+        run: npx eslint .
+
+      - name: Gate 3 - Taint & Custom Rule SAST (Semgrep CE)
+        run: |
+          pipx install semgrep
+          semgrep scan --config p/javascript --config .semgrep/meridian-rules.yml --severity ERROR --error
+
+      - name: Gate 4 - Software Composition Analysis (npm audit)
+        run: npm audit --audit-level=high --omit=dev
+
+      - name: Gate 5 - Supply-Chain Signature Audit
+        run: npm audit signatures
+
+      - name: Gate 6 - Custom Security & Business-Logic Suite
+        env:
+          JWT_SECRET: test-only-super-secret-jwt-key-minimum-32-chars!!
+          APP_DB: ./test_ci.db
+          NODE_ENV: test
+        run: npm run test:security

@@ -1,0 +1,20 @@
+const pluginSecurity = require('eslint-plugin-security');
+
+module.exports = [
+  pluginSecurity.configs.recommended,
+  {
+    files: ['**/*.js'],
+    ignores: ['node_modules/**', 'coverage/**'],
+    rules: {
+      // High-precision rules promoted to build-breaking errors
+      'security/detect-child-process': 'error',
+      'security/detect-eval-with-expression': 'error',
+      'security/detect-non-literal-fs-filename': 'error',
+      'security/detect-unsafe-regex': 'error',
+      'security/detect-pseudoRandomBytes': 'error',
+
+      // High-noise rule retained as warning to prevent developer alert fatigue
+      'security/detect-object-injection': 'warn',
+    },
+  },
+];

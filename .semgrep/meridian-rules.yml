@@ -1,0 +1,22 @@
+rules:
+  - id: meridian-missing-auth-check
+    patterns:
+      - pattern: |
+          app.$METHOD($ROUTE, ($REQ, $RES) => {
+            ...
+          })
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(get|post|put|delete)$
+      - metavariable-regex:
+          metavariable: $ROUTE
+          regex: ^['"]/(?!login|logout|go).*
+      - pattern-not-inside: |
+          app.$METHOD($ROUTE, ($REQ, $RES) => {
+            ...
+            currentUser($REQ)
+            ...
+          })
+    message: "Route $ROUTE does not invoke currentUser(req) to enforce authentication (CWE-306)."
+    languages: [javascript]
+    severity: ERROR

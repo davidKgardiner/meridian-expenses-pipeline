@@ -1,0 +1,25 @@
+{
+  "name": "meridian-expenses",
+  "version": "1.0.0",
+  "description": "Meridian Expenses Express application with automated security testing pipeline",
+  "main": "server_fix.js",
+  "scripts": {
+    "start": "node server_fix.js",
+    "seed:test": "node scripts/seed-test.js",
+    "test:security": "node scripts/seed-test.js && jest tests/security --runInBand",
+    "lint:security": "eslint ."
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "cookie-parser": "^1.4.6",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-plugin-security": "^3.0.1",
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
