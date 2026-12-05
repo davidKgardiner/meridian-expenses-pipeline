@@ -92,7 +92,7 @@ test('Test 3 (Business Rule): Reject negative expense amounts', async () => {
 // -------------------------------------------------------------------------
 test('Test 4 (Open Redirect): Block external website redirects', async () => {
   // Send a GET request with an evil external website in the ?next= parameter
-  const response = await request(app).get('/go?next=https://evil.example.com');
+  const response = await request(app).get('/go?next=https://disney.co.uk);
 
   // Check that the server ignores the evil link and safely redirects to '/'
   expect(response.headers.location).toBe('/');
